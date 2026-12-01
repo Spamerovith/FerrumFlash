@@ -218,8 +218,10 @@ fn start_scan(app: AppHandle, kind: String, paths: Vec<PathBuf>) -> Result<bool,
         },
         _ => return Err("Неизвестный вид проверки".into()),
     };
+    // Иначе проверка недоступной папки закончилась бы сообщением «Готово».
+    let roots: Vec<PathBuf> = roots.into_iter().filter(|r| r.exists()).collect();
     if roots.is_empty() {
-        return Err("Нет доступных папок для проверки".into());
+        return Err("Папка недоступна. Выберите другую".into());
     }
 
     let st = app.state::<App>();

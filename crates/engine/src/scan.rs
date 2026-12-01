@@ -74,6 +74,7 @@ impl Scan {
         let scan =
             Scan { c: Arc::new(Counters::default()), started: Instant::now(), elapsed: Arc::new(Mutex::new(None)) };
         scan.c.walking.store(true, Relaxed);
+        disk::keep_background_speed();
 
         let mut groups: BTreeMap<Option<char>, Vec<PathBuf>> = BTreeMap::new();
         for root in dedupe_roots(roots) {

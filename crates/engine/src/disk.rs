@@ -97,6 +97,31 @@ pub fn lower_thread_priority() {
     }
 }
 
+/// Windows замедляет программы, чьё окно свёрнуто или закрыто другим. Проверке это ни к чему.
+#[cfg(windows)]
+pub fn keep_background_speed() {
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentProcess, ProcessPowerThrottling, SetProcessInformation, PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+        PROCESS_POWER_THROTTLING_EXECUTION_SPEED, PROCESS_POWER_THROTTLING_STATE,
+    };
+    let state = PROCESS_POWER_THROTTLING_STATE {
+        Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+        ControlMask: PROCESS_POWER_THROTTLING_EXECUTION_SPEED,
+        StateMask: 0,
+    };
+    // SAFETY: псевдоописатель процесса всегда действителен, размер соответствует структуре.
+    unsafe {
+        SetProcessInformation(
+            GetCurrentProcess(),
+            ProcessPowerThrottling,
+            (&raw const state).cast(),
+            size_of::<PROCESS_POWER_THROTTLING_STATE>() as u32,
+        );
+    }
+}
+
+#[cfg(not(windows))]
+pub fn keep_background_speed() {}
 #[cfg(not(windows))]
 pub fn seek_penalty(_: char) -> Option<bool> {
     None

@@ -1082,7 +1082,7 @@ dependencies = [
 
 [[package]]
 name = "ferrumflash"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ff-engine",
  "ff-update",
@@ -1097,14 +1097,14 @@ dependencies = [
 
 [[package]]
 name = "ff-cli"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ff-engine",
 ]
 
 [[package]]
 name = "ff-engine"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "aho-corasick",
  "crossbeam-channel",
@@ -1121,7 +1121,7 @@ dependencies = [
 
 [[package]]
 name = "ff-release"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ff-update",
  "getrandom 0.3.4",
@@ -1132,7 +1132,7 @@ dependencies = [
 
 [[package]]
 name = "ff-update"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ed25519-dalek",
  "hex",

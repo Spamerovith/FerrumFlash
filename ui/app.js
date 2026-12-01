@@ -274,18 +274,30 @@ function tick(time) {
   const root = document.documentElement.style;
   root.setProperty("--heat", (level > 0 ? 0.12 + level * 0.5 : 0).toFixed(3));
   root.setProperty("--hot", heat(level > 0 ? 0.25 + level * 0.6 : 0));
-  $("speed").textContent = gbps(shown.speed);
+  showSpeed(shown.speed);
   drawGauge();
   drawRadar();
   if (moving) wake();
 }
 
+/** Медленная проверка показывается в МБ/с: «0,00 ГБ/с» выглядело бы так, будто она не идёт. */
+function showSpeed(b) {
+  const slow = b > 0 && Math.max(b, target.speed) < 1e8;
+  $("speed").textContent = slow ? fixed(b / 1e6, b < 1e7 ? 1 : 0) : gbps(b);
+  $("unit").textContent = slow ? "МБ/с" : "ГБ/с";
+}
+
 /** Кадры рисуются, только пока что-то меняется. В покое интерфейс не нагружает компьютер. */
 function wake() {
-  if (frame) return;
+  // Пока окно скрыто, WebView2 может не выполнить запрошенный кадр. Тогда запрашиваем его заново.
+  if (frame && performance.now() - last < 500) return;
+  cancelAnimationFrame(frame);
   if (performance.now() - last > 200) last = performance.now();
   frame = requestAnimationFrame(tick);
 }
+
+document.addEventListener("visibilitychange", wake);
+addEventListener("focus", wake);
 
 /* ── Проверка ───────────────────────────────────────────────────────────── */
 
@@ -300,12 +312,28 @@ function setScanning(on) {
     walking = true;
     Object.assign(target, { speed: 0, progress: 0 });
     Object.assign(shown, { speed: 0, progress: 0, scale: 1 });
-    $("phase").textContent = "Собираем список файлов";
+    $("phase").textContent = "Проверка началась";
+    $("path").textContent = "";
     $("l-avg").textContent = "Пик, ГБ/с";
   }
   if (hadFocus) (on ? $("stop") : document.querySelector("[data-scan]")).focus();
   renderLegend();
+  renderPill();
   wake();
+}
+
+/** На других вкладках напоминает, что проверка продолжается. */
+function renderPill(text) {
+  if (text) $("scan-pill").textContent = text;
+  else if (!scanning) $("scan-pill").textContent = "Идёт проверка";
+  $("scan-pill").hidden = !scanning || !$("home").hidden;
+}
+
+function summary(p) {
+  if (p.cancelled) return "Остановлено";
+  if (!p.done_files) return p.skipped ? "Все файлы хранятся только в облаке" : "Здесь нет файлов для проверки";
+  const threats = p.threats ? `угроз: ${int(p.threats)}` : "угроз нет";
+  return `Готово: ${plural(p.done_files, "файл", "файла", "файлов")}, ${threats}`;
 }
 
 function onScan(p) {
@@ -321,7 +349,8 @@ function onScan(p) {
     setScanning(false);
     target.speed = p.average;
     target.progress = p.cancelled ? percent : 1;
-    $("phase").textContent = p.cancelled ? "Остановлено. Средняя скорость" : "Готово. Средняя скорость";
+    $("phase").textContent = summary(p);
+    if ($("home").hidden) toast(summary(p));
     const notes = [];
     if (p.errors) notes.push(`не удалось открыть: ${int(p.errors)}`);
     if (p.partial) notes.push(`не проверены (больше 1 ГБ): ${int(p.partial)}`);
@@ -333,7 +362,9 @@ function onScan(p) {
   } else {
     target.speed = p.speed;
     target.progress = walking ? 0 : percent;
-    $("phase").textContent = walking ? "Собираем список файлов" : `Проверено ${Math.floor(percent * 100)} %`;
+    const progress = walking ? plural(p.done_files, "файл", "файла", "файлов") : `${Math.floor(percent * 100)} %`;
+    $("phase").textContent = `Проверено: ${progress}`;
+    renderPill(`Проверка: ${progress}`);
     $("path").textContent = p.current;
     // Путь меняется десять раз в секунду, экранный диктор не должен его читать.
     $("path").setAttribute("aria-hidden", "true");
@@ -554,6 +585,8 @@ function selectTab(id) {
     t.tabIndex = on ? 0 : -1;
     $(t.getAttribute("aria-controls")).hidden = !on;
   }
+  renderPill();
+  wake();
 }
 for (const [i, t] of tabs.entries()) {
   t.onclick = () => selectTab(t.getAttribute("aria-controls"));
@@ -566,6 +599,10 @@ for (const [i, t] of tabs.entries()) {
   };
 }
 
+$("scan-pill").onclick = () => {
+  selectTab("home");
+  tabs[0].focus();
+};
 $("win-min").onclick = () => win.minimize();
 $("win-max").onclick = () => win.toggleMaximize();
 $("win-close").onclick = () => win.close();

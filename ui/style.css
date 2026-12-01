@@ -81,7 +81,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 .tabs button:hover { color: var(--text); }
 .tabs span:not(:empty) { margin-left: 8px; color: var(--action); }
 .win { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
-#update-pill { margin-right: 8px; }
+#update-pill, #scan-pill { margin-right: 8px; }
 .icon {
   width: 36px; height: 32px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--muted);
   display: grid; place-items: center; transition: background-color .16s, color .16s, scale .26s var(--ease);

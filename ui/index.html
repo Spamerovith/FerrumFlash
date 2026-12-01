@@ -34,6 +34,7 @@
     <button role="tab" id="tab-bases" aria-controls="bases" aria-selected="false" tabindex="-1">Базы</button>
   </div>
   <div class="win">
+    <button id="scan-pill" class="btn small" hidden>Идёт проверка</button>
     <button id="update-pill" class="btn small primary" hidden>Обновить</button>
     <button class="icon" id="win-min" aria-label="Свернуть"><svg><use href="#i-min"/></svg></button>
     <button class="icon" id="win-max" aria-label="Развернуть"><svg><use href="#i-max"/></svg></button>
@@ -47,7 +48,7 @@
       <canvas id="gauge-canvas" aria-hidden="true"></canvas>
       <div class="readout">
         <div class="speed" id="speed">0,00</div>
-        <div class="unit">ГБ/с</div>
+        <div class="unit" id="unit">ГБ/с</div>
         <div class="phase" id="phase">Готов к проверке</div>
       </div>
     </div>
