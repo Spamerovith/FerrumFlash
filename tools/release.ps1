@@ -40,6 +40,10 @@ $dist = Join-Path $meta.target_directory 'ferrumflash-dist'
 # Сначала создаётся папка результата, потом идёт сборка. Содержимое меняется только после её успеха.
 New-Item -ItemType Directory -Force $Out | Out-Null
 
+# Запущенный exe заменить нельзя. Лучше узнать об этом до сборки, а не после неё.
+$running = Get-Process FerrumFlash -ErrorAction SilentlyContinue | Where-Object Path -eq "$Out\FerrumFlash.exe"
+if ($running) { throw 'FerrumFlash запущен. Закройте его: значок в области уведомлений, затем «Выйти».' }
+
 Invoke-Checked 'Тесты' { cargo test --workspace --exclude ferrumflash --quiet }
 Invoke-Checked 'Сборка' { cargo build --release -p ferrumflash -p ff-release }
 
