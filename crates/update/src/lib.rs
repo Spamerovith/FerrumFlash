@@ -160,7 +160,7 @@ pub fn install(new: &Path, exe: &Path) -> Result<(), String> {
 /// Удаляет прежнюю версию после перезапуска. Старый процесс мог ещё не завершиться.
 pub fn cleanup(exe: &Path) {
     let old = old_path(exe);
-    for _ in 0..20 {
+    for _ in 0..120 {
         if !old.exists() || fs::remove_file(&old).is_ok() {
             return;
         }

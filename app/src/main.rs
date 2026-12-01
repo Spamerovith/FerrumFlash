@@ -21,6 +21,7 @@ use tauri_plugin_dialog::DialogExt;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const UPDATE_EVERY: Duration = Duration::from_secs(30 * 60);
+const UPDATE_RETRY: Duration = Duration::from_secs(60);
 const DB_MAX_AGE: u64 = 6 * 3600;
 
 struct App {
@@ -433,13 +434,13 @@ fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 
 fn background(app: AppHandle) {
     let a = app.clone();
-    std::thread::spawn(move || {
-        ff_update::cleanup(&a.state::<App>().exe);
-        loop {
-            // Без сети просто попробуем позже: фоновая проверка не должна отвлекать ошибками.
-            let _ = look_for_update(&a);
-            std::thread::sleep(UPDATE_EVERY);
-        }
+    let exe = a.state::<App>().exe.clone();
+    // Отдельный поток: прежний файл может быть ещё занят, а проверка обновлений ждать не должна.
+    std::thread::spawn(move || ff_update::cleanup(&exe));
+    std::thread::spawn(move || loop {
+        // Фоновая проверка не отвлекает ошибками. После разового сбоя связи скоро пробуем снова.
+        let pause = if look_for_update(&a).is_ok() { UPDATE_EVERY } else { UPDATE_RETRY };
+        std::thread::sleep(pause);
     });
     std::thread::spawn(move || loop {
         let stale = {
