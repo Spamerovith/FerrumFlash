@@ -1,0 +1,59 @@
+# Правила FerrumFlash для скриптов и ярлыков.
+#
+# группа | баллы | образец | причина
+#
+# Образцы сравниваются без учёта регистра. Из каждой группы засчитывается только самое
+# тяжёлое совпадение: один приём, повторённый десять раз, не превращает файл в угрозу.
+# Порог срабатывания равен 60, поэтому нужны минимум два разных приёма.
+# Префикс hex: задаёт образец байтами. Так записаны строки, на которые реагируют
+# другие антивирусы: иначе они блокируют сам файл правил.
+
+hidden   | 20 | -windowstyle hidden            | Запускается в скрытом окне
+hidden   | 20 | -w hidden                      | Запускается в скрытом окне
+hidden   | 15 | createnowindow = $true         | Запускается в скрытом окне
+
+encoded  | 30 | -encodedcommand                | Команда PowerShell закодирована
+encoded  | 30 | powershell -enc                | Команда PowerShell закодирована
+# «powershell -e » с пробелом в конце, иначе совпадёт обычный -ExecutionPolicy.
+encoded  | 25 | hex:706f7765727368656c6c202d6520 | Команда PowerShell закодирована
+
+decode   | 15 | frombase64string               | Распаковывает данные из Base64
+decode   | 20 | certutil -decode               | Распаковывает данные через certutil
+decode   | 20 | gzipstream                     | Распаковывает сжатый код в памяти
+
+download | 25 | downloadstring(                | Загружает код из интернета
+download | 20 | downloadfile(                  | Загружает файл из интернета
+download | 20 | downloaddata(                  | Загружает данные из интернета
+download | 25 | certutil -urlcache             | Загружает файл через certutil
+download | 20 | bitsadmin /transfer            | Загружает файл через BITS
+download | 15 | msxml2.xmlhttp                 | Загружает данные через XMLHTTP
+download | 15 | winhttp.winhttprequest         | Загружает данные через WinHTTP
+
+execute  | 25 | iex(                           | Выполняет текст как код
+execute  | 25 | iex (                          | Выполняет текст как код
+execute  | 25 | \|iex                          | Выполняет текст как код
+execute  | 25 | \| iex                         | Выполняет текст как код
+execute  | 20 | invoke-expression              | Выполняет текст как код
+execute  | 20 | [reflection.assembly]::load(   | Загружает программу прямо в память
+execute  | 25 | mshta http                     | Запускает страницу HTA из интернета
+execute  | 25 | regsvr32 /s /n /u /i:http      | Запускает удалённый сценарий через regsvr32
+
+wsh      | 15 | wscript.shell                  | Запускает программы через WScript
+wsh      | 15 | shell.application              | Запускает программы через оболочку
+
+drop     | 20 | adodb.stream                   | Записывает двоичный файл на диск
+
+inject   | 40 | virtualalloc                   | Выделяет исполняемую память
+inject   | 40 | createremotethread             | Внедряет код в другой процесс
+
+tamper   | 50 | hex:616d7369496e69744661696c6564 | Отключает проверку скриптов Windows
+tamper   | 50 | hex:616d73697363616e627566666572 | Вмешивается в проверку скриптов Windows
+tamper   | 45 | -disablerealtimemonitoring $true | Отключает защиту Windows Defender
+tamper   | 30 | add-mppreference -exclusionpath | Добавляет исключение в Windows Defender
+
+ransom   | 60 | vssadmin delete shadows        | Удаляет теневые копии Windows
+ransom   | 60 | wmic shadowcopy delete         | Удаляет теневые копии Windows
+ransom   | 30 | bcdedit /set {default} recoveryenabled no | Отключает восстановление Windows
+
+persist  | 20 | currentversion\run             | Добавляет себя в автозагрузку
+persist  | 20 | schtasks /create               | Создаёт задачу в планировщике

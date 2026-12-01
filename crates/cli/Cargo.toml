@@ -1,0 +1,13 @@
+[package]
+name = "ff-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "ferrumflash-cli"
+path = "src/main.rs"
+
+[dependencies]
+ff-engine.workspace = true

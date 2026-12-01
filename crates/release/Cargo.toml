@@ -1,0 +1,13 @@
+[package]
+name = "ff-release"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+ff-update.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+getrandom = { version = "0.3", features = ["std"] }

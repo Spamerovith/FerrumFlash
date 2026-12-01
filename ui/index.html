@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FerrumFlash</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8z"/><path d="M8.6 12l2.4 2.4 4.4-4.6"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-threat" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  </defs>
+</svg>
+
+<div class="forge" aria-hidden="true"><div class="disc"></div><div class="glow"></div></div>
+
+<header class="bar" data-tauri-drag-region>
+  <div class="brand" data-tauri-drag-region>
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5.6 18.4A9 9 0 1 1 18.4 18.4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M13.6 6.5L9.2 13h3l-1 4.8 4.6-7h-3.1z" fill="currentColor"/>
+    </svg>
+    <span data-tauri-drag-region>FerrumFlash</span>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Разделы">
+    <button role="tab" id="tab-home" aria-controls="home" aria-selected="true">Обзор</button>
+    <button role="tab" id="tab-vault" aria-controls="vault" aria-selected="false" tabindex="-1">Карантин<span id="vault-count"></span></button>
+    <button role="tab" id="tab-bases" aria-controls="bases" aria-selected="false" tabindex="-1">Базы</button>
+  </div>
+  <div class="win">
+    <button id="update-pill" class="btn small primary" hidden>Обновить</button>
+    <button class="icon" id="win-min" aria-label="Свернуть"><svg><use href="#i-min"/></svg></button>
+    <button class="icon" id="win-max" aria-label="Развернуть"><svg><use href="#i-max"/></svg></button>
+    <button class="icon" id="win-close" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+  </div>
+</header>
+
+<main id="home" role="tabpanel" aria-labelledby="tab-home">
+  <section class="glass scan" aria-label="Проверка">
+    <div class="gauge" id="gauge" role="progressbar" aria-label="Ход проверки" aria-valuemin="0" aria-valuemax="100">
+      <canvas id="gauge-canvas" aria-hidden="true"></canvas>
+      <div class="readout">
+        <div class="speed" id="speed">0,00</div>
+        <div class="unit">ГБ/с</div>
+        <div class="phase" id="phase">Готов к проверке</div>
+      </div>
+    </div>
+    <dl class="stats">
+      <div><dt>Файлов</dt><dd id="s-files">0</dd></div>
+      <div><dt>Прочитано</dt><dd id="s-read">0 МБ</dd></div>
+      <div><dt id="l-avg">Пик, ГБ/с</dt><dd id="s-peak">0,00</dd></div>
+      <div><dt>Время</dt><dd id="s-time">0:00</dd></div>
+    </dl>
+    <p class="path" id="path" aria-hidden="true"></p>
+    <div class="actions" id="actions-idle">
+      <button class="btn primary" data-scan="quick">Быстрая проверка</button>
+      <button class="btn" data-scan="full">Весь компьютер</button>
+      <button class="btn" data-scan="paths">Выбрать папку</button>
+    </div>
+    <div class="actions" id="actions-busy" hidden>
+      <button class="btn" id="stop">Остановить</button>
+    </div>
+  </section>
+
+  <div class="side">
+    <section class="glass status" id="status" aria-live="polite">
+      <svg class="badge" aria-hidden="true"><use id="status-icon" href="#i-shield"/></svg>
+      <div class="status-text">
+        <h1 id="status-title">Загрузка…</h1>
+        <p id="status-note"></p>
+      </div>
+      <label class="watch" for="watch">
+        <span>Проверять новые файлы
+          <small>В Загрузках, на Рабочем столе и в автозагрузке. Запуск файлов не блокируется.</small>
+        </span>
+        <button class="switch" id="watch" role="switch" aria-checked="false"></button>
+      </label>
+    </section>
+
+    <section class="glass threats" aria-labelledby="radar-title">
+      <div class="head">
+        <h2 id="radar-title">Радар угроз</h2>
+        <button class="btn small" id="vault-all" hidden>Изолировать вредоносные</button>
+      </div>
+      <div class="radar">
+        <canvas id="radar-canvas" aria-hidden="true"></canvas>
+        <p class="legend" id="legend"></p>
+      </div>
+      <ul class="list" id="threat-list"></ul>
+    </section>
+  </div>
+</main>
+
+<main id="vault" role="tabpanel" aria-labelledby="tab-vault" hidden>
+  <section class="glass page">
+    <h1>Карантин</h1>
+    <p class="note">Файлы здесь закодированы и не могут запуститься. Возвращённый файл считается безопасным и больше не попадает в угрозы.</p>
+    <ul class="list" id="vault-list"></ul>
+  </section>
+</main>
+
+<main id="bases" role="tabpanel" aria-labelledby="tab-bases" hidden>
+  <section class="glass page">
+    <div class="head">
+      <h1 id="db-total">Базы</h1>
+      <button class="btn small" id="db-update">Обновить базы</button>
+    </div>
+    <ul class="list" id="feed-list"></ul>
+    <p class="error" id="db-errors" role="alert"></p>
+    <form id="key-form">
+      <label for="key">Ключ abuse.ch для MalwareBazaar</label>
+      <p class="note">Бесплатный ключ выдаёт auth.abuse.ch. Он хранится зашифрованным на этом компьютере и отправляется только на abuse.ch.</p>
+      <div class="row">
+        <input id="key" type="password" autocomplete="off" spellcheck="false">
+        <button class="btn small" type="submit">Сохранить</button>
+        <button class="btn small" type="button" id="key-clear" hidden>Удалить ключ</button>
+      </div>
+    </form>
+    <div class="about">
+      <span id="version"></span>
+      <button class="btn small" id="check-update">Проверить обновления</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="update" aria-labelledby="update-title">
+  <h2 id="update-title"></h2>
+  <p class="notes" id="update-notes"></p>
+  <progress id="update-progress" max="1" value="0" aria-label="Загрузка обновления" hidden></progress>
+  <p class="error" id="update-error" role="alert"></p>
+  <div class="actions">
+    <button class="btn" id="update-later">Позже</button>
+    <button class="btn primary" id="update-now">Обновить и перезапустить</button>
+  </div>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text"></p>
+  <div class="actions">
+    <button class="btn" id="confirm-no">Отмена</button>
+    <button class="btn danger" id="confirm-yes"></button>
+  </div>
+</dialog>
+
+<div class="drop" id="drop" hidden><p>Отпустите, чтобы проверить</p></div>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

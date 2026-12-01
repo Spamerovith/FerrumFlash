@@ -1,0 +1,10 @@
+/target
+/Исходники
+/FerrumFlash
+/app/gen
+*.key
+*.pem
+.env*
+.claude/
+CLAUDE.md
+node_modules/
